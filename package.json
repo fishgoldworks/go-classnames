@@ -1,0 +1,66 @@
+{
+  "name": "@fishgold/go-classnames",
+  "version": "0.1.0",
+  "description": "Small class name resolver and merge helpers.",
+  "license": "MIT",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": {
+        "import": "./dist/index.d.mts",
+        "require": "./dist/index.d.cts",
+        "default": "./dist/index.d.cts"
+      },
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.cjs"
+    },
+    "./resolveClassName": {
+      "types": {
+        "import": "./dist/resolveClassName.d.mts",
+        "require": "./dist/resolveClassName.d.cts",
+        "default": "./dist/resolveClassName.d.cts"
+      },
+      "import": "./dist/resolveClassName.mjs",
+      "require": "./dist/resolveClassName.cjs",
+      "default": "./dist/resolveClassName.cjs"
+    },
+    "./mergeClassNames": {
+      "types": {
+        "import": "./dist/mergeClassNames.d.mts",
+        "require": "./dist/mergeClassNames.d.cts",
+        "default": "./dist/mergeClassNames.d.cts"
+      },
+      "import": "./dist/mergeClassNames.mjs",
+      "require": "./dist/mergeClassNames.cjs",
+      "default": "./dist/mergeClassNames.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "PROVENANCE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:runtime": "node --test test/public-contract.test.cjs && jest --runInBand",
+    "test:types": "tsc -p test/tsconfig.json",
+    "test": "yarn build && yarn test:runtime && yarn test:types",
+    "validate": "yarn test",
+    "prepack": "yarn build"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24.20.0 <25"
+  },
+  "packageManager": "yarn@4.6.0",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jest": "29.7.0",
+    "typescript": "6.0.3"
+  }
+}
