@@ -70,7 +70,7 @@ jobs:
           $archive = "artifacts/$env:CANDIDATE_FILENAME"
           node scripts/check-ci-candidate.mjs $archive
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($IsWindows) { npm run verify -- --tarball $archive }
+          if ($IsWindows) { node scripts/verify.mjs --tarball $archive }
           else { npm run verify:all -- --tarball $archive }
           exit $LASTEXITCODE
       - run: git diff --exit-code -- README.md docs/API.md
