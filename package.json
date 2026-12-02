@@ -8,6 +8,10 @@
     "name": "fishgoldworks",
     "url": "https://github.com/fishgoldworks"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fishgoldworks/go-classnames.git"
+  },
   "main": "./package/dist/index.cjs",
   "types": "./package/dist/index.d.cts",
   "scripts": {
