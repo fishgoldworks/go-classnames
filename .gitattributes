@@ -1,0 +1,7 @@
+# Consumer jobs compare the bytes built on Windows and Linux.
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.cts text eol=lf
+*.mts text eol=lf
+*.json text eol=lf
+*.md text eol=lf

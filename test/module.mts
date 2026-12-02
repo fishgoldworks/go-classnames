@@ -1,20 +1,10 @@
-import classnames, {
-  merge,
-  type ClassNamesResolver,
-  type MergedClassNames
-} from '@fishgold/go-classnames';
-import resolveClassName, { resolveClassName as namedResolve } from '@fishgold/go-classnames/resolveClassName';
-import mergeClassNames from '@fishgold/go-classnames/mergeClassNames';
+import classnames, { type ClassNamesResolver, type MergedClassNames } from 'go-classnames';
 
 const resolver: ClassNamesResolver = classnames;
 const value: string = resolver('button', { active: true });
-const resolved: string = resolveClassName('button');
-const sameResolved: typeof resolveClassName = namedResolve;
-const merged: MergedClassNames = merge({ button: 'base' }, { button: 'active' });
-const sameMerge: typeof merge = mergeClassNames;
+const deduped: string = resolver.dedupe('button', ['button', { active: true }]);
+const merged: MergedClassNames = classnames.merge({ button: 'base' }, { button: 'active' });
 
 void value;
-void resolved;
-void sameResolved;
+void deduped;
 void merged;
-void sameMerge;

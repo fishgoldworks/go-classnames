@@ -1,0 +1,149 @@
+name: Validate package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    outputs:
+      filename: ${{ steps.archive.outputs.filename }}
+      integrity: ${{ steps.archive.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - run: npm run verify:all
+      - run: git diff --exit-code -- README.md docs/API.md
+      - id: archive
+        name: Record the verified archive and integrity
+        shell: pwsh
+        run: |
+          $archives = @(Get-ChildItem -LiteralPath artifacts -Filter '*.tgz' -File)
+          if ($archives.Length -ne 1) { throw 'Expected exactly one verified tarball' }
+          $archive = $archives[0]
+          $integrity = (Get-Content -LiteralPath ($archive.FullName + '.integrity.txt') -Raw).Trim()
+          "filename=$($archive.Name)" >> $env:GITHUB_OUTPUT
+          "integrity=$integrity" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: consumer-tarball
+          path: |
+            artifacts/${{ steps.archive.outputs.filename }}
+            artifacts/${{ steps.archive.outputs.filename }}.integrity.txt
+          if-no-files-found: error
+  validate:
+    needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, node: '22.16.0' }
+          - { os: windows-latest, node: '22.16.0' }
+          - { os: windows-latest, node-file: .nvmrc }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+          node-version-file: ${{ matrix.node-file }}
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: consumer-tarball
+          path: artifacts
+      - if: runner.os == 'Linux'
+        run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Verify the transferred candidate
+        shell: pwsh
+        env:
+          CANDIDATE_FILENAME: ${{ needs.candidate.outputs.filename }}
+          CLASSNAMES_CANDIDATE_INTEGRITY: ${{ needs.candidate.outputs.integrity }}
+        run: |
+          $archive = "artifacts/$env:CANDIDATE_FILENAME"
+          node scripts/check-ci-candidate.mjs $archive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($IsWindows) { npm run verify -- --tarball $archive }
+          else { npm run verify:all -- --tarball $archive }
+          exit $LASTEXITCODE
+      - run: git diff --exit-code -- README.md docs/API.md
+  consumer-runtime:
+    needs: candidate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { node: '8.0.0', esm: '' }
+          - { node: '8.17.0', esm: '' }
+          - { node: '10.0.0', esm: '' }
+          - { node: '12.17.0', esm: '--esm' }
+          - { node: '13.0.0', esm: '' }
+          - { node: '13.7.0', esm: '--esm' }
+          - { node: '14.0.0', esm: '--esm' }
+          - { node: '24.20.0', esm: '--esm' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: consumer-tarball
+          path: artifacts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: echo "CONSUMER_NODE=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Run the transferred candidate on the selected Node.js
+        shell: bash
+        env:
+          CANDIDATE_FILENAME: ${{ needs.candidate.outputs.filename }}
+          CLASSNAMES_CANDIDATE_INTEGRITY: ${{ needs.candidate.outputs.integrity }}
+          CONSUMER_ESM: ${{ matrix.esm }}
+        run: |
+          archive="artifacts/$CANDIDATE_FILENAME"
+          node scripts/check-ci-candidate.mjs "$archive"
+          npm run test:runtime -- --node "$CONSUMER_NODE" --tarball "$archive" $CONSUMER_ESM
+  typescript:
+    needs: candidate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        typescript: ['4.7.2', '5.0.2', '5.8.3', '6.0.3']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: consumer-tarball
+          path: artifacts
+      - run: npm run build
+      - name: Install the selected compiler separately
+        env:
+          COMPILER_VERSION: ${{ matrix.typescript }}
+        run: npm install --prefix "$RUNNER_TEMP/compiler" --ignore-scripts --no-audit --no-fund "typescript@$COMPILER_VERSION"
+      - name: Check declarations against the transferred candidate
+        shell: bash
+        env:
+          CANDIDATE_FILENAME: ${{ needs.candidate.outputs.filename }}
+          CLASSNAMES_CANDIDATE_INTEGRITY: ${{ needs.candidate.outputs.integrity }}
+        run: |
+          archive="artifacts/$CANDIDATE_FILENAME"
+          node scripts/check-ci-candidate.mjs "$archive"
+          CLASSNAMES_TSC="$RUNNER_TEMP/compiler/node_modules/typescript/lib/tsc.js" npm run test:package -- --tarball "$archive"

@@ -1,63 +1,51 @@
 {
-  "name": "@fishgold/go-classnames",
-  "version": "0.1.0",
-  "description": "Small class name resolver and merge helpers.",
+  "name": "go-classnames",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Combine CSS class names, merge class strings by object key and remove duplicates on demand.",
   "license": "MIT",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.cts",
-  "exports": {
-    ".": {
-      "types": {
-        "import": "./dist/index.d.mts",
-        "require": "./dist/index.d.cts",
-        "default": "./dist/index.d.cts"
-      },
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "default": "./dist/index.cjs"
-    },
-    "./resolveClassName": {
-      "types": {
-        "import": "./dist/resolveClassName.d.mts",
-        "require": "./dist/resolveClassName.d.cts",
-        "default": "./dist/resolveClassName.d.cts"
-      },
-      "import": "./dist/resolveClassName.mjs",
-      "require": "./dist/resolveClassName.cjs",
-      "default": "./dist/resolveClassName.cjs"
-    },
-    "./mergeClassNames": {
-      "types": {
-        "import": "./dist/mergeClassNames.d.mts",
-        "require": "./dist/mergeClassNames.d.cts",
-        "default": "./dist/mergeClassNames.d.cts"
-      },
-      "import": "./dist/mergeClassNames.mjs",
-      "require": "./dist/mergeClassNames.cjs",
-      "default": "./dist/mergeClassNames.cjs"
-    }
+  "author": {
+    "name": "fishgoldworks",
+    "url": "https://github.com/fishgoldworks"
   },
-  "files": [
-    "dist",
-    "src",
-    "LICENSE",
-    "PROVENANCE.md",
-    "README.md"
-  ],
+  "main": "./package/dist/index.cjs",
+  "types": "./package/dist/index.d.cts",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test:runtime": "node --test test/public-contract.test.cjs && jest --runInBand",
-    "test:types": "tsc -p test/tsconfig.json",
-    "test": "yarn build && yarn test:runtime && yarn test:types",
-    "validate": "yarn test",
-    "prepack": "yarn build"
+    "docs": "node scripts/docs.cjs",
+    "pack:package": "node scripts/pack-package.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "test": "node scripts/test.mjs",
+    "test:docs": "node scripts/lib/check-library-readme.cjs --repository . && node scripts/docs.cjs --check && node --test scripts/test-docs.cjs && node scripts/test-examples.mjs",
+    "test:types": "node scripts/test-types.mjs",
+    "test:build": "node --test test/build.test.cjs",
+    "test:artifacts": "node scripts/test-artifacts.mjs && node --test scripts/test-browser-bundles.cjs",
+    "test:runtime": "node scripts/test-compatibility.cjs",
+    "test:tree-shaking": "node scripts/test-bundle.mjs",
+    "test:package": "node scripts/test-package.mjs",
+    "test:browser": "node scripts/test-browser-distribution.cjs",
+    "test:mutations": "node scripts/test-mutations.mjs",
+    "coverage": "node scripts/test-coverage.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:all": "node scripts/verify.mjs --all",
+    "benchmark": "node scripts/benchmark.mjs",
+    "prepack": "node scripts/root-package-guard.cjs",
+    "prepublishOnly": "node scripts/root-package-guard.cjs"
   },
-  "sideEffects": false,
-  "packageManager": "yarn@4.6.0",
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "esbuild": "0.28.2",
-    "jest": "29.7.0",
-    "typescript": "6.0.3"
+    "eslint": "10.11.0",
+    "globals": "16.5.0",
+    "playwright": "1.57.0",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.1"
+  },
+  "overrides": {
+    "minimatch@<11.0.8": "11.0.8"
   }
 }

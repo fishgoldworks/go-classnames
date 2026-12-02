@@ -1,10 +1,23 @@
-/.pnp.*
-/.yarn/*
-!/\.yarn/patches
-!/\.yarn/plugins
-!/\.yarn/releases
-!/\.yarn/sdks
-!/\.yarn/versions
+# Dependencies
+node_modules/
+
+# Generated distributions and documentation
 /artifacts/
 /dist/
-/node_modules/
+/package/
+
+# Build staging and temporary files
+.tmp/
+temp/
+/.build-*/
+/.bundle-check-*/
+/.examples-*/
+
+# Coverage and local test results
+/coverage/
+
+# Package archives
+*.tgz
+
+# Editor and operating-system files
+.DS_Store

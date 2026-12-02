@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["ES2017"],
+    "skipLibCheck": false
+  },
+  "include": [
+    "module.mts",
+    "commonjs.cts",
+    "declarations-array-subtypes.mts",
+    "declarations-array-subtypes.cts",
+    "declarations-function-boundary.mts",
+    "declarations-function-boundary.cts",
+    "declarations-nullable-apply.mts",
+    "declarations-nullable-apply.cts",
+    "declarations-method-receivers.mts",
+    "declarations-method-receivers.cts"
+  ]
+}
