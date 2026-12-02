@@ -1,6 +1,6 @@
 {
   "name": "go-classnames",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Combine CSS class names, merge class strings by object key and remove duplicates on demand.",
   "license": "MIT",
@@ -8,6 +8,14 @@
     "name": "fishgoldworks",
     "url": "https://github.com/fishgoldworks"
   },
+  "keywords": [
+    "classnames",
+    "css",
+    "css-classes",
+    "conditional-classes",
+    "class-merge",
+    "dedupe"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/fishgoldworks/go-classnames.git"

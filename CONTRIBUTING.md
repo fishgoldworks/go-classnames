@@ -62,7 +62,7 @@ This writes the tested `.tgz` and its SHA-512 integrity string after all require
 Use the existing archive path to rerun the full gate in place.
 
 ```sh
-npm run verify:all -- --tarball ./artifacts/go-classnames-1.2.0.tgz
+npm run verify:all -- --tarball ./artifacts/go-classnames-1.2.1.tgz
 ```
 
 Keep the archive outside `package/`, which the build replaces. If a companion `.integrity.txt` exists, verification checks it before running the gates. The installed package must match the current build byte for byte. CI checks the producer's digest before reusing its archive across the Windows, Linux, runtime and TypeScript jobs. Publish the exact verified archive and record its digest, checks and environment limitations in the release evidence and shared tracker.

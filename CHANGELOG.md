@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Add npm search keywords for CSS class composition, merging and deduplication.
+
 ## 1.2.0
 
 First public release of `go-classnames`.

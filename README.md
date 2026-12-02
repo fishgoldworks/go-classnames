@@ -7,7 +7,7 @@
 [![Source line coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#development)
 [![Documentation](https://img.shields.io/badge/docs-100%25-brightgreen.svg)](docs/API.md)
 
-- **Version:** [1.2.0](CHANGELOG.md)
+- **Version:** [1.2.1](CHANGELOG.md)
 - **Licence:** [MIT](LICENSE.md)
 
 Use `classnames(...)` to build one class string from conditional inputs. Use
@@ -82,8 +82,8 @@ classnames.merge({ root: 'button' }, { root: 'wide' });  // => { root: "button w
 
 ### Browser
 
-- [Minified bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.0/dist/go-classnames.min.js)
-- [Readable bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.0/dist/go-classnames.js)
+- [Minified bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.min.js)
+- [Readable bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.js)
 
 The standalone UMD files `dist/go-classnames.js` (readable) and
 `dist/go-classnames.min.js` (minified) expose `goClassnames`, or return the same API
@@ -95,7 +95,7 @@ install polyfills.
 
 <!-- prettier-ignore -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/go-classnames@1.2.0/dist/go-classnames.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.min.js"></script>
 <script>
   const classnames = goClassnames;
 

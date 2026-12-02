@@ -5,6 +5,14 @@ const { test } = require('node:test');
 const contributor = require('../../package.json');
 const consumer = require('../../package/package.json');
 
+test('the consumer manifest carries the npm search keywords', () => {
+  assert.ok(
+    Array.isArray(contributor.keywords) && contributor.keywords.includes('classnames'),
+    'The package must advertise the classnames keyword'
+  );
+  assert.deepEqual(consumer.keywords, contributor.keywords);
+});
+
 // Public metadata belongs to the generated package. Development imports resolve
 // that same package through the build-created link in node_modules.
 test('the generated consumer is the sole owner of the finite public export map', () => {

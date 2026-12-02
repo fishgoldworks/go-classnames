@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-Full API documentation for [go-classnames 1.2.0](../CHANGELOG.md).
+Full API documentation for [go-classnames 1.2.1](../CHANGELOG.md).
 
 [Runtime support](../README.md#runtime-support)
 
