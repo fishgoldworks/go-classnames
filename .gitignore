@@ -15,6 +15,7 @@ temp/
 
 # Coverage and local test results
 /coverage/
+*.log
 
 # Package archives
 *.tgz
