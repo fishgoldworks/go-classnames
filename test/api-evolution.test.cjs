@@ -170,3 +170,12 @@ test('native call, apply and bind retain the new runtime contracts', () => {
   assert.deepEqual(merge.bind(null, { a: ' one ' })(false, { a: 'two' }), { a: 'one two' });
   assert.throws(() => merge.apply(null, [['one']]), TypeError);
 });
+
+test('detached native call, apply and bind require a callable receiver', () => {
+  for (const callable of [cn, merge]) {
+    for (const name of ['call', 'apply', 'bind']) {
+      const detached = callable[name];
+      assert.throws(() => detached(null), TypeError, name);
+    }
+  }
+});

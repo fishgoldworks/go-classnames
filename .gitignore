@@ -1,4 +1,4 @@
-# Dependencies
+# Dependencies and package-manager state
 node_modules/
 
 # Generated distributions and documentation
@@ -8,10 +8,10 @@ node_modules/
 
 # Build staging and temporary files
 .tmp/
-temp/
 /.build-*/
 /.bundle-check-*/
 /.examples-*/
+temp/
 
 # Coverage and local test results
 /coverage/

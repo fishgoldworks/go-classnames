@@ -10,6 +10,46 @@ const { pathToFileURL } = require('node:url');
 
 const project = path.resolve(__dirname, '../..');
 
+test('real npm fails missing or unsuccessful verification scripts despite inherited if-present', async (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'classnames-required-scripts-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  mkdirSync(path.join(directory, 'scripts/lib'), { recursive: true });
+  for (const file of ['verify.mjs', 'publish-verified-artifact.mjs', 'lib/run.mjs', 'lib/candidate.mjs'])
+    cpSync(path.join(project, 'scripts', file), path.join(directory, 'scripts', file));
+  writeFileSync(path.join(directory, 'scripts/build.mjs'), '');
+  writeFileSync(path.join(directory, 'scripts/test-package.mjs'), '');
+  const tarball = path.join(directory, 'retained.tgz');
+  const sidecar = tarball + '.integrity.txt';
+  const integrity = 'sha512-' + createHash('sha512').update('retained bytes').digest('base64') + '\n';
+  writeFileSync(tarball, 'retained bytes');
+  writeFileSync(sidecar, integrity);
+  const { npmCli } = await import('../../scripts/lib/run.mjs');
+  const metadata = require('../../package.json');
+  const healthyScripts = Object.fromEntries(Object.keys(metadata.scripts).map((name) => [name, 'node -e ""']));
+
+  for (const [name, value] of [
+    ['lint', undefined],
+    ['coverage', undefined],
+    ['lint', 'node -e "console.error(\'Stage failure control\'); process.exit(7)"']
+  ]) {
+    const scripts = { ...healthyScripts, [name]: value };
+    writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ ...metadata, scripts }));
+    const result = spawnSync(process.execPath, ['scripts/verify.mjs', '--tarball', tarball], {
+      cwd: directory,
+      env: { ...process.env, npm_execpath: npmCli(), npm_config_if_present: 'true' },
+      encoding: 'utf8',
+      timeout: 15000
+    });
+
+    assert.ifError(result.error);
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(value ? 'Stage failure control' : 'Missing script: "' + name + '"'));
+    assert.doesNotMatch(result.stdout, /Verified artifact:/);
+    assert.equal(readFileSync(tarball, 'utf8'), 'retained bytes');
+    assert.equal(readFileSync(sidecar, 'utf8'), integrity);
+  }
+});
+
 /** Failure after a successful pack must never publish an unverified candidate. */
 test('verification failure preserves an existing release artifact and its integrity sidecar', async () => {
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'classnames-verify-gate-'));

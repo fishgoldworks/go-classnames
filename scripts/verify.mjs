@@ -39,10 +39,18 @@ try {
     integrity = await candidateIntegrity(tarball);
   }
   process.env.CLASSNAMES_VERIFY_BUILT = '1';
-  for (const command of ['lint', 'format:check', 'test:docs']) runNode([npmCli(), 'run', command]);
-  // Coverage includes every runtime and tooling node:test file.
-  runNode([npmCli(), 'run', 'coverage']);
-  for (const command of ['test:types', 'test:artifacts', 'test:mutations']) runNode([npmCli(), 'run', command]);
+  for (const command of [
+    'lint',
+    'format:check',
+    'test:docs',
+    // Coverage includes every runtime and tooling node:test file.
+    'coverage',
+    'test:types',
+    'test:artifacts',
+    'test:mutations'
+  ]) {
+    runNode([npmCli(), 'run', command, '--if-present=false']);
+  }
   // The installed-package check compares every shipped file with the checked build.
   async function assertUnchanged() {
     assert.equal(await candidateIntegrity(tarball), integrity, 'Candidate changed during verification');
