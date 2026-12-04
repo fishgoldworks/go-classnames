@@ -24,6 +24,7 @@ function runDisabled(assignment, format) {
       assert.strictEqual(special['__proto__'], 'base');
       if (typeof Set === 'function') {
         assert.strictEqual(cn(['one', [{ active: true }, ['two']]]), 'one active two');
+        assert.strictEqual(cn.dedupe(' base\\twide ', ['wide', [{ active: true }, 'base']], 'wide'), 'base wide active');
         const cycle = []; cycle.push(cycle);
         assert.throws(() => cn(cycle), TypeError);
       }
@@ -81,8 +82,7 @@ test('fresh imports preserve unrelated operations without optional modern APIs t
 });
 
 test('Set is acquired lazily: missing Set does not break imports or flat operations', () => {
-  // Set is part of the documented Node >=8/ES2017 baseline. The package does
-  // not promise recursive-array cycle detection when this required intrinsic is absent.
+  // Set is part of the Node >=8/ES2017 baseline for recursive cycle detection and deduplication.
   runDisabled('global.Set = undefined;', 'cjs');
   runDisabled('global.Set = undefined;', 'esm');
 });
