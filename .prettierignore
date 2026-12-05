@@ -22,7 +22,7 @@ temp/
 /package-lock.json
 
 # Historical records and third-party material
-/BENCHMARKS.md
+/docs/BENCHMARKS.md
 /CHANGELOG.md
 /LICENSE.md
 

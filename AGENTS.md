@@ -2,8 +2,8 @@
 
 ## Read first
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) for current commands and release procedures.
-- Read [test strategy and regression requirements](TESTING.md) and the [full API reference](docs/API.md) before changing their contracts.
+- Read the [development guide](CONTRIBUTING.md) for current commands and release procedures.
+- Read [test strategy and regression requirements](docs/project-testing.md) and the [full API reference](docs/API.md) before changing their contracts.
 
 ## Shared workflow
 
@@ -21,10 +21,10 @@ Start each commit subject with a capitalised imperative verb, such as `Update AP
 
 ## Validation
 
-- Follow every [regression and release requirement](TESTING.md#regression-and-release-requirements), including the TypeScript 4.7.2/5.0.2/5.8.3/6.0.3 matrix, executable examples and hot-path checks.
+- Follow every [regression and release requirement](docs/project-testing.md#regression-and-release-requirements), including the TypeScript 4.7.2/5.0.2/5.8.3/6.0.3 matrix, executable examples and hot-path checks.
 - Run `npm test`, a packed-consumer smoke check and `npm run verify` before release work. A skipped bundle check is not release validation; `verify:all` adds real-browser validation.
 
 ## Completion requirements
 
 - Keep generated documentation fresh and report checks actually executed, their limitations and any unverified environments.
-- Preserve the benchmark reporting and process-isolation requirements in [test strategy](TESTING.md#performance-evidence).
+- Preserve the benchmark reporting and process-isolation requirements in [performance evidence](docs/project-testing.md#performance-evidence).

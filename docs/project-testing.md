@@ -4,7 +4,7 @@ The public API is exercised through package imports. Authored runtime files rema
 
 ## Validation ownership
 
-The [development guide](CONTRIBUTING.md) owns setup, current commands,
+The [development guide](../CONTRIBUTING.md) owns setup, current commands,
 runtime requirements and release gates. Run `npm test` for ordinary development
 and `npm run verify` for the complete non-browser gate. This guide owns test strategy,
 regression obligations and documentation annotation conventions.
@@ -54,7 +54,7 @@ Only TypeScript may use `typecheck-only`. Such blocks are still compiled; they a
 node scripts/test-examples.mjs --readme ./README.md
 ```
 
-By default the checker reads `README.md`, `docs/API.md` and public source JSDoc examples. Package validation repeats it against the installed tarball using `CLASSNAMES_PACKAGE_ROOT`. The generator checks all local links and each distinct public operation’s detailed entry, retaining the native `call`, `apply` and `bind` forms. The README must include exactly one generated API summary. TypeScript documentation examples also compile with the ES2017 standard library to catch unsupported newer built-in APIs. JavaScript examples follow the same advertised host requirements. The docs badge reports public API reference coverage. Maintainer workflow details are in [project development](CONTRIBUTING.md).
+By default the checker reads the [README](../README.md), the [API reference](API.md) and public source JSDoc examples. Package validation repeats it against the installed tarball using `CLASSNAMES_PACKAGE_ROOT`. The generator checks all local links and each distinct public operation’s detailed entry, retaining the native `call`, `apply` and `bind` forms. The README must include exactly one generated API summary. TypeScript documentation examples also compile with the ES2017 standard library to catch unsupported newer built-in APIs. JavaScript examples follow the same advertised host requirements. The docs badge reports public API reference coverage. Maintainer workflow details are in the [development guide](../CONTRIBUTING.md).
 
 The checker tests include deliberately wrong values, negative infinity, quoted dashes, explicit expressions, language aliases and invalid skip markers. Ordinary unannotated prose remains prose; the checker is not a general-purpose Markdown verifier. All example blocks must remain syntactically valid.
 
@@ -62,7 +62,7 @@ The checker tests include deliberately wrong values, negative infinity, quoted d
 
 The benchmark is separate from correctness tests. Run it after tests/compilers have stopped, using the same public behaviour on both implementations. Inputs are prebuilt; some scenarios vary across pools of 32 inputs. The time includes loop/call/result-consumption overhead, not input construction or application rendering.
 
-Reports keep all samples, medians, minimum/maximum, median absolute deviation and batch durations. MAD is descriptive spread, not a confidence interval. Very short batches, noisy runs and changing engines require longer or repeated experiments. No timing threshold gates correctness or a release. See `BENCHMARKS.md` for the actual measurements and trade-offs.
+Reports keep all samples, medians, minimum/maximum, median absolute deviation and batch durations. MAD is descriptive spread, not a confidence interval. Very short batches, noisy runs and changing engines require longer or repeated experiments. No timing threshold gates correctness or a release. See the [historical benchmark results](BENCHMARKS.md) for the recorded measurements and trade-offs.
 
 `npm run benchmark` refuses to measure generated `package/dist` JavaScript when its CJS/ESM modules differ from authored `src` or are missing. Run `npm run build` first. JSON reports include a SHA-256 fingerprint of all current runtime modules, a fingerprint of the selected baseline entrypoint (not its dependency graph), and an explicit `outputComparison` status. Without `--baseline`, the benchmark does not independently check output equality; run the correctness tests separately. Benchmarks do not measure heap allocation or establish resource limits.
 
@@ -70,7 +70,7 @@ Reports keep all samples, medians, minimum/maximum, median absolute deviation an
 
 Use `npm run verify` for the complete build/test/installed-consumer/browser-bundle gate, and `npm run verify:all` to include standalone real browsers before exporting the candidate. Validation failure must not replace an existing release artefact. Cleanup failure after successful export fails the command but leaves the newly verified artefact in place. `npm run pack:package` alone creates an unverified candidate. `node scripts/test-package.mjs --skip-bundle` is only a diagnostic. It does not approve a release and cannot export a verified publication artefact.
 
-Use the [development guide](CONTRIBUTING.md#release-validation) for current release commands. Record executed checks and unverified environments in the external release evidence. The CI configuration is not proof that remote jobs have run.
+Use the [development guide](../CONTRIBUTING.md#release-validation) for current release commands. Record executed checks and unverified environments in the external release evidence. The CI configuration is not proof that remote jobs have run.
 
 `npm run test:runtime -- --node /path/to/node --tarball /path/to/package.tgz` installs an exact supplied tarball and runs JavaScript and compiled TypeScript consumers using the selected runtime. Add `--esm` to check native imports. The runner prints the SHA-256, fails missing tarballs, and requires completion markers from all consumers. CI shares one verified tarball between runtime jobs.
 

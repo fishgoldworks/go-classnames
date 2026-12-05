@@ -7,13 +7,13 @@
 [![Source line coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#development)
 [![Documentation](https://img.shields.io/badge/docs-100%25-brightgreen.svg)](docs/API.md)
 
-- **Version:** [1.2.1](CHANGELOG.md)
+- **Version:** [1.2.2](CHANGELOG.md)
 - **Licence:** [MIT](LICENSE.md)
 
-Use `classnames(...)` to build one class string from conditional inputs. Use
-`classnames.merge(...)` to append class strings at matching object keys such as `root`
+Use [`classnames(...)`](docs/API.md#classnamesvalues) to build one class string from conditional inputs. Use
+[`classnames.merge(...)`](docs/API.md#classnamesmergemaps) to append class strings at matching object keys such as `root`
 and `label` when combining base, variant and caller classes.
-Use `classnames.dedupe(...)` when you want each class token to appear once.
+Use [`classnames.dedupe(...)`](docs/API.md#classnamesdedupevalues) when you want each class token to appear once.
 
 No runtime dependencies. TypeScript declarations included.
 
@@ -52,11 +52,14 @@ yarn add go-classnames
 | Environment | Requirement |
 | --- | --- |
 | CommonJS | Node.js 8.0.0 or later. |
-| ES modules | Unflagged Node.js 12.17+ in the 12.x line, or 13.7+. |
+| ES modules | Unflagged native imports on Node.js 13.7.0 or later, or Node.js 12.x from 12.17.0. |
 | Browser | Standalone ES2017 UMD files, or a bundler supporting package exports and CommonJS interoperability. |
 
-The runtime uses ES2017 syntax, `Set` and intrinsic ownership checks and installs no polyfills. The ESM files
-wrap CommonJS implementations; they are not standalone browser scripts.
+- **Module entry points.** The ES module files wrap CommonJS implementations and require a bundler for browser use.
+- **Native APIs.** The runtime uses ES2017 syntax, `Set` and intrinsic ownership checks.
+- **Polyfills.** The package installs no global polyfills.
+
+See [Development](#development) for contributor requirements.
 
 ## Usage
 
@@ -82,20 +85,16 @@ classnames.merge({ root: 'button' }, { root: 'wide' });  // => { root: "button w
 
 ### Browser
 
-- [Minified bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.min.js)
-- [Readable bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.js)
+- [Minified bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.2/dist/go-classnames.min.js)
+- [Readable bundle](https://cdn.jsdelivr.net/npm/go-classnames@1.2.2/dist/go-classnames.js)
 
-The standalone UMD files `dist/go-classnames.js` (readable) and
-`dist/go-classnames.min.js` (minified) expose `goClassnames`, or return the same API
-through CommonJS and AMD loaders. Both include source maps and licence notices.
-They require ES2017 syntax and the standard built-ins used by the API; they do not
-install polyfills.
+Both bundles expose [`goClassnames`](docs/API.md#classnamesvalues) when loaded with a script tag.
 
 <!-- browser-example -->
 
 <!-- prettier-ignore -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/go-classnames@1.2.1/dist/go-classnames.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/go-classnames@1.2.2/dist/go-classnames.min.js"></script>
 <script>
   const classnames = goClassnames;
 
@@ -104,8 +103,7 @@ install polyfills.
 </script>
 ```
 
-The readable file can replace the minified filename without changing the API.
-The release browser matrix runs both files and this example in Chromium, Firefox and WebKit.
+Both bundles support CommonJS and AMD loaders and include source maps and licence notices.
 
 ## Common tasks
 
@@ -169,7 +167,7 @@ export function Notice({ title, tone = 'info', classNames }) {
 ### Deduplicate shared button classes
 
 A button's base styles and the toolbar's shared styles can both include `focus-ring`.
-Use `classnames.dedupe()` to keep the first occurrence of each class.
+Use [`classnames.dedupe()`](docs/API.md#classnamesdedupevalues) to keep the first occurrence of each class.
 
 ```jsx
 import classnames from 'go-classnames';
@@ -203,7 +201,7 @@ See the **[full API documentation](docs/API.md)** for parameters, return values,
 | API | Description | Returns |
 | --- | --- | --- |
 | [`classnames(...values)`](docs/API.md#classnamesvalues) | Combines class names into a single string. | **`string`**<br><br>The normalised class-name string, or `""` when no input contributes a class name. |
-| [`classnames.merge(...maps)`](docs/API.md#classnamesmergemaps) | Appends prepared CSS class strings by slot name. | **`MergedClassNames<Keys>`**<br><br>A fresh ordinary object of normalised string entries. Contributions to the same key are appended in input order. |
+| [`classnames.merge(...maps)`](docs/API.md#classnamesmergemaps) | Appends prepared CSS class strings by slot name. | **[`MergedClassNames<Keys>`](docs/API.md#exported-types)**<br><br>A fresh ordinary object of normalised string entries. Contributions to the same key are appended in input order. |
 | [`classnames.dedupe(...values)`](docs/API.md#classnamesdedupevalues) | Combines class names and keeps the first occurrence of each exact token. | **`string`**<br><br>The normalised class-name string with unique tokens, or `""` when nothing contributes. |
 
 `Keys` represents the merged input keys; see [TypeScript](#typescript) for result narrowing.
@@ -212,18 +210,18 @@ See the **[full API documentation](docs/API.md)** for parameters, return values,
 
 ### Compose classes and merge maps
 
-- In `classnames(...)`, object keys become classes when their values are truthy. Strings,
+- In [`classnames(...)`](docs/API.md#classnamesvalues), object keys become classes when their values are truthy. Strings,
   truthy numbers and nested arrays can also supply classes.
-- In `classnames.merge(...)`, keys are slot names and primitive string values supply classes.
-  Prepare conditional slot strings with `classnames(...)` before merging. Non-string entries
+- In [`classnames.merge(...)`](docs/API.md#classnamesmergemaps), keys are slot names and primitive string values supply classes.
+  Prepare conditional slot strings with [`classnames(...)`](docs/API.md#classnamesvalues) before merging. Non-string entries
   are skipped, and a later empty string leaves earlier classes in place.
-- `classnames.dedupe(...)` takes the same inputs as `classnames(...)` and keeps the first
+- [`classnames.dedupe(...)`](docs/API.md#classnamesdedupevalues) takes the same inputs as [`classnames(...)`](docs/API.md#classnamesvalues) and keeps the first
   occurrence of each exact token. For example, `classnames.dedupe('button active', 'button')`
   returns `"button active"`.
 
 ### Whitespace, errors and property safety
 
-- HTML ASCII whitespace is normalised. `classnames(...)` and `classnames.merge(...)` preserve
+- HTML ASCII whitespace is normalised. [`classnames(...)`](docs/API.md#classnamesvalues) and [`classnames.merge(...)`](docs/API.md#classnamesmergemaps) preserve
   duplicates. Non-breaking spaces stay inside tokens and distinct tokens survive regardless
   of CSS conflicts. Inputs are not mutated.
 - Cyclic arrays throw `TypeError`; repeated references outside the active path are valid.
@@ -238,11 +236,9 @@ See [Common tasks](#common-tasks) for recipes, [input behaviour](docs/API.md#beh
 
 TypeScript declarations are included; no separate `@types` package is required.
 
-Known merge keys retain completion, but their values remain optional: declarations
-cannot prove that a property is own and enumerable. Dynamic and prototype-name lookups
-need a string guard.
+Declarations describe recursive inputs, the resolver's string result and merged class maps. Use [`ClassNameMap`](docs/API.md#exported-types) for slots containing prepared strings, `false`, `null` or `undefined`. Known merge keys retain completion and their values stay optional because the types cannot establish that a property is own and enumerable. Dynamic and prototype-name lookups need a string guard.
 
-Consumer declarations require TypeScript 4.7.2 or later; Bundler resolution requires TypeScript 5.0.2 or later.
+Consumer declarations require TypeScript 4.7.2 or later, including for Node16 and NodeNext resolution. Bundler resolution requires TypeScript 5.0.2 or later. Use the default import in ES modules or `import classnames = require('go-classnames')` in typed CommonJS.
 
 <!-- prettier-ignore -->
 ```typescript
@@ -253,12 +249,11 @@ const slots = classnames.merge(base, { root: 'primary' });
 const root: string = slots.root ?? '';  // => "btn primary"
 ```
 
-Use `ClassNameMap` to check that slot values are prepared strings, `false`, `null` or
-`undefined`. See [TypeScript](docs/API.md#typescript) for recursive inputs, interfaces and exported types.
+See [TypeScript](docs/API.md#typescript) for recursive inputs, interfaces and exported types and [the tested compiler matrix](https://github.com/fishgoldworks/go-classnames/blob/main/CONTRIBUTING.md) for compatibility coverage.
 
 ## Performance
 
-Keep unchanged style combinations outside frequently repeated work:
+Each merge normalises every contributing string once. Compute a merge outside frequently repeated work and reuse the result while its contributing styles remain unchanged.
 
 <!-- prettier-ignore -->
 ```javascript
@@ -276,14 +271,11 @@ getButtonClassName(false);     // => "btn primary"
 getButtonClassName(true);      // => "btn primary disabled"
 ```
 
-Reuse a merged result only while its contributing styles remain unchanged. Each string
-contribution is normalised once; there is no mutable-input cache. See
-[performance details](docs/API.md#performance) for the strategy and benchmark commands.
-The source checkout's `BENCHMARKS.md` records historical measurements, including slower cases.
+Calls read their inputs afresh. See [performance details](docs/API.md#performance) for benchmark commands and [historical benchmark results](https://github.com/fishgoldworks/go-classnames/blob/main/docs/BENCHMARKS.md) for the measurement method and recorded timings, including slower cases.
 
 ## Development
 
-Use npm for development. Contributor tools require Node.js 22.16 or later, separate from [consumer runtime support](#runtime-support). The contributor compiler is TypeScript 6.0.3.
+Use npm for development. Contributor tools require Node.js 22.16.0 or later and use the pinned TypeScript 6.0.3 compiler. See [Runtime support](#runtime-support) for consumer requirements.
 
 ```sh
 npm ci
@@ -293,22 +285,29 @@ npm test
 
 Edit `scripts/README.template.md` and `scripts/API.template.md`. `npm run build` regenerates `README.md` and `docs/API.md`, then assembles the consumer package under `package/`, including the readable and minified browser bundles and source maps in `package/dist/`. The reference owns the shared API summary. Use `npm run docs` for documentation-only updates.
 
-Export the archive that passed the standard gate:
+Install the Playwright browsers after `npm ci` to run the browser gate. Use `--artifact-dir` to choose where a verified archive and its SHA-512 sidecar are written.
 
 ```sh
 npm run verify -- --artifact-dir ./artifacts
+npx playwright install chromium firefox webkit
+npm run verify:all -- --artifact-dir ./artifacts
 ```
 
 `npm run verify` checks lint, formatting, generated documentation, source coverage, declarations, build recovery, package contents, targeted mutations and installed consumers. It also executes minified consumer bundles. `npm run verify:all -- --artifact-dir ./artifacts` adds Chromium, Firefox and WebKit checks against the same archive, including the browser bundles and README example.
 
-See the [contributor guide](https://github.com/fishgoldworks/go-classnames/blob/main/CONTRIBUTING.md) for browser setup, build recovery, and checking a retained tarball. Use the built `package/` directory or a verified archive for local installation.
+Use the built `package/` directory or a verified archive for local installation.
 
-The coverage badge measures executable source-line coverage. The documentation badge measures coverage in the full API reference.
+The coverage badge measures executable source-line coverage. The documentation badge measures public API reference coverage.
+
+See the [development guide](https://github.com/fishgoldworks/go-classnames/blob/main/CONTRIBUTING.md) for browser setup, build recovery and checking a retained tarball.
 
 ## Further reading
 
-- [Full API documentation](docs/API.md): parameters, returns, errors and examples.
-- [Changelog](CHANGELOG.md): version history and compatibility changes.
+- [Full API documentation](docs/API.md) covers signatures, parameters, return values, errors and examples.
+- [Changelog](CHANGELOG.md) records release and compatibility changes.
+- [Development guide](https://github.com/fishgoldworks/go-classnames/blob/main/CONTRIBUTING.md) covers browser setup, build recovery and release verification.
+- [Testing guide](https://github.com/fishgoldworks/go-classnames/blob/main/docs/project-testing.md) covers test strategy, regression requirements and benchmark methodology.
+- [Historical benchmark results](https://github.com/fishgoldworks/go-classnames/blob/main/docs/BENCHMARKS.md) record measured workloads and their outcomes.
 
 ## Licence
 

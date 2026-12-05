@@ -1,4 +1,4 @@
-# Contributing to Go Classnames
+# Contributing
 
 `npm run build` produces a complete distribution before replacing prior output. A failed preparation leaves the previous distribution available; replacement failures attempt rollback and retain/report recovery files if rollback fails.
 
@@ -33,7 +33,7 @@ Use `npm ci` to reproduce the locked dependency tree. Pass script arguments afte
 | `npm run verify:all`        | Run `verify` and the required real-browser check.                                                                                                                                             |
 | `npm run benchmark`         | Compare runtime performance; refuse stale JavaScript; record module fingerprints, raw samples and output comparisons. Build first.                                                            |
 
-Runtime coverage includes deterministic generated inputs checked against independent oracles, property-name edge cases, frozen inputs, and module load orders. Consumer fixtures cover accepted and rejected TypeScript inputs. Tooling tests also verify that wrong README outputs fail, supported language aliases are checked, and repository-only checks are not copied into consumer packages. Coverage percentages measure exercised code; the selected mutation checks measure detection of those particular regressions. Neither proves correctness for every JavaScript object or host environment. See the repository's `TESTING.md` for test scope and example-annotation conventions.
+Runtime coverage includes deterministic generated inputs checked against independent oracles, property-name edge cases, frozen inputs, and module load orders. Consumer fixtures cover accepted and rejected TypeScript inputs. Tooling tests also verify that wrong README outputs fail, supported language aliases are checked, and repository-only checks are not copied into consumer packages. Coverage percentages measure exercised code; the selected mutation checks measure detection of those particular regressions. Neither proves correctness for every JavaScript object or host environment. See the [testing guide](docs/project-testing.md) for test scope and example-annotation conventions.
 
 `test:types` also checks a minimal ES2017 library/target configuration with library checking enabled. Declaration compilation and emitted-consumer execution remain separate checks; the former does not establish historical Node.js or browser runtime support.
 
@@ -62,7 +62,7 @@ This writes the tested `.tgz` and its SHA-512 integrity string after all require
 Use the existing archive path to rerun the full gate in place.
 
 ```sh
-npm run verify:all -- --tarball ./artifacts/go-classnames-1.2.1.tgz
+npm run verify:all -- --tarball ./artifacts/go-classnames-1.2.2.tgz
 ```
 
 Keep the archive outside `package/`, which the build replaces. If a companion `.integrity.txt` exists, verification checks it before running the gates. The installed package must match the current build byte for byte. CI checks the producer's digest before reusing its archive across the Windows, Linux, runtime and TypeScript jobs. Publish the exact verified archive and record its digest, checks and environment limitations in the release evidence and shared tracker.

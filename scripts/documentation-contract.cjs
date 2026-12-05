@@ -87,7 +87,7 @@ function referenceCoverage(api) {
     );
     assert.match(
       row[4],
-      /^\*\*`[^`]+`\*\*(?: — `[^`]+`)?<br><br>\S.+/,
+      /^\*\*(?:`[^`]+`|\[`[^`]+`\]\(#[^)]+\))\*\*(?: — `[^`]+`)?<br><br>\S.+/,
       row[1] + ' needs a return type and explanation.'
     );
   }

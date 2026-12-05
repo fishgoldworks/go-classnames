@@ -2,7 +2,7 @@
 
 [← Back to README](../README.md)
 
-Full API documentation for [go-classnames 1.2.1](../CHANGELOG.md).
+Full API documentation for [go-classnames 1.2.2](../CHANGELOG.md).
 
 [Runtime support](../README.md#runtime-support)
 
@@ -25,7 +25,7 @@ Full API documentation for [go-classnames 1.2.1](../CHANGELOG.md).
 | API | Description | Returns |
 | --- | --- | --- |
 | [`classnames(...values)`](#classnamesvalues) | Combines class names into a single string. | **`string`**<br><br>The normalised class-name string, or `""` when no input contributes a class name. |
-| [`classnames.merge(...maps)`](#classnamesmergemaps) | Appends prepared CSS class strings by slot name. | **`MergedClassNames<Keys>`**<br><br>A fresh ordinary object of normalised string entries. Contributions to the same key are appended in input order. |
+| [`classnames.merge(...maps)`](#classnamesmergemaps) | Appends prepared CSS class strings by slot name. | **[`MergedClassNames<Keys>`](#exported-types)**<br><br>A fresh ordinary object of normalised string entries. Contributions to the same key are appended in input order. |
 | [`classnames.dedupe(...values)`](#classnamesdedupevalues) | Combines class names and keeps the first occurrence of each exact token. | **`string`**<br><br>The normalised class-name string with unique tokens, or `""` when nothing contributes. |
 
 ### Calling and binding
@@ -36,11 +36,11 @@ Full API documentation for [go-classnames 1.2.1](../CHANGELOG.md).
 | [`classnames.call(thisArg, ...values)`](#classnamescallthisarg-values) | Combines class names into a single string. Accepts positional arguments. | **`string`**<br><br>The normalised class-name string, or `""` when no input contributes a class name. |
 | [`classnames.apply(thisArg, values?)`](#classnamesapplythisarg-values) | Combines class names into a single string. Accepts an argument array. | **`string`**<br><br>The normalised class-name string, or `""` when no input contributes a class name. |
 | [`classnames.bind(thisArg, ...values)`](#classnamesbindthisarg-values) | Creates a function with class values supplied in advance. | **`Function`** — `(...values) => string`<br><br>A callable that processes the bound arguments before any arguments supplied later. |
-| [`classnames.merge.call(thisArg, ...maps)`](#classnamesmergecallthisarg-maps) | Combines named class maps into a new object. Accepts positional arguments. | **`MergedClassNames<Keys>`**<br><br>A fresh ordinary object of normalised string entries. |
-| [`classnames.merge.apply(thisArg, maps?)`](#classnamesmergeapplythisarg-maps) | Combines named class maps into a new object. Accepts an argument array. | **`MergedClassNames<Keys>`**<br><br>A fresh ordinary object of normalised string entries. |
+| [`classnames.merge.call(thisArg, ...maps)`](#classnamesmergecallthisarg-maps) | Combines named class maps into a new object. Accepts positional arguments. | **[`MergedClassNames<Keys>`](#exported-types)**<br><br>A fresh ordinary object of normalised string entries. |
+| [`classnames.merge.apply(thisArg, maps?)`](#classnamesmergeapplythisarg-maps) | Combines named class maps into a new object. Accepts an argument array. | **[`MergedClassNames<Keys>`](#exported-types)**<br><br>A fresh ordinary object of normalised string entries. |
 | [`classnames.merge.bind(thisArg, ...maps)`](#classnamesmergebindthisarg-maps) | Creates a function with class maps supplied in advance. | **`Function`** — `(...maps) => MergedClassNames<Keys>`<br><br>A callable that processes the bound arguments before any arguments supplied later. |
 
-`Keys` describes the merged map keys; see [TypeScript](#typescript) for optional data entries and dynamic/prototype lookups. Unless a block imports another name, examples use `classnames` from the package root.
+`Keys` describes the merged map keys; see [TypeScript](#typescript) for optional data entries and dynamic/prototype lookups. Unless a block imports another name, examples use [`classnames`](#classnamesvalues) from the package root.
 
 <a id="functions-and-methods"></a>
 
@@ -208,7 +208,7 @@ const normalised = values.map(value => classnames(value));   // => ["button", "l
 
 Appends prepared CSS class strings by slot name. It returns a fresh object. Use a property
 bag such as `{ root: 'button', label: 'caption' }`. A JavaScript `Map`'s entries are
-not object properties, so they contribute nothing. Use `classnames(...)` to prepare
+not object properties, so they contribute nothing. Use [`classnames(...)`](#classnamesvalues) to prepare
 conditional values before placing them in a slot. An empty string can introduce a slot but
 leaves any earlier contribution intact. The CSS cascade determines which declarations win.
 
@@ -219,7 +219,7 @@ leaves any earlier contribution intact. The CSS cascade determines which declara
 | --- | --- | --- |
 | `...maps` | Non-array objects, `false`, `null` or `undefined` | Maps to combine, in order. Only own enumerable string-keyed entries with primitive string values contribute. The three sentinels are ignored. |
 
-**Returns:** `MergedClassNames<Keys>` — a fresh mutable object inheriting from `Object.prototype`. Own entries contain normalised strings. Repeated keys append contributions in input order; an empty string can still create an own entry.
+**Returns:** [`MergedClassNames<Keys>`](#exported-types) — a fresh mutable object inheriting from `Object.prototype`. Own entries contain normalised strings. Repeated keys append contributions in input order; an empty string can still create an own entry.
 
 **Errors**
 
@@ -370,7 +370,7 @@ const value = Object.prototype.hasOwnProperty.call(result, key) ? result[key] : 
 ### `classnames.dedupe(...values)`
 
 Combines class names and keeps the first occurrence of each exact token.
-Matching is case-sensitive and uses the same HTML ASCII separators as `classnames()`.
+Matching is case-sensitive and uses the same HTML ASCII separators as [`classnames()`](#classnamesvalues).
 A false condition contributes nothing, so it leaves any earlier occurrence in place.
 
 **Parameters**
@@ -400,7 +400,7 @@ These methods are inherited from `Function.prototype`; the following entries ret
 
 ### `classnames.call(thisArg, ...values)`
 
-Combines class names into a single string. Accepts positional arguments. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Combines class names into a single string. Accepts positional arguments. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or [`classnames.merge.call(...)`](#classnamesmergecallthisarg-maps); extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -433,7 +433,7 @@ Bound functions process their bound arguments first.
 
 ### `classnames.apply(thisArg, values?)`
 
-Combines class names into a single string. Accepts an argument array. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Combines class names into a single string. Accepts an argument array. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as [`classnames.call(...)`](#classnamescallthisarg-values) or [`classnames.merge.call(...)`](#classnamesmergecallthisarg-maps); extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -469,7 +469,7 @@ JavaScript also accepts an array-like object with indexed entries and a `length`
 
 ### `classnames.bind(thisArg, ...values)`
 
-Creates a function with class values supplied in advance. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Creates a function with class values supplied in advance. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as [`classnames.call(...)`](#classnamescallthisarg-values) or [`classnames.merge.call(...)`](#classnamesmergecallthisarg-maps); extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -502,7 +502,7 @@ Bound arrays and maps are held by reference, so later mutations remain visible. 
 
 ### `classnames.merge.call(thisArg, ...maps)`
 
-Combines named class maps into a new object. Accepts positional arguments. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Combines named class maps into a new object. Accepts positional arguments. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as [`classnames.call(...)`](#classnamescallthisarg-values) or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -512,7 +512,7 @@ Combines named class maps into a new object. Accepts positional arguments. These
 | `thisArg` | `unknown` | Ignored by the map implementation. |
 | `...maps` | Supported map arguments | Arguments to process in order. |
 
-**Returns:** `MergedClassNames<Keys>`. A fresh ordinary object of normalised string entries.
+**Returns:** [`MergedClassNames<Keys>`](#exported-types). A fresh ordinary object of normalised string entries.
 
 **Errors**
 
@@ -534,7 +534,7 @@ Bound functions process their bound arguments first.
 
 ### `classnames.merge.apply(thisArg, maps?)`
 
-Combines named class maps into a new object. Accepts an argument array. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Combines named class maps into a new object. Accepts an argument array. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as [`classnames.call(...)`](#classnamescallthisarg-values) or [`classnames.merge.call(...)`](#classnamesmergecallthisarg-maps); extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -544,7 +544,7 @@ Combines named class maps into a new object. Accepts an argument array. These ar
 | `thisArg` | `unknown` | — | Ignored by the map implementation. |
 | `maps?` | Array or array-like object of supported arguments, `null` or `undefined` | `undefined` | Supplies each indexed element as an argument; nullish means no additional arguments. |
 
-**Returns:** `MergedClassNames<Keys>`. A fresh ordinary object of normalised string entries.
+**Returns:** [`MergedClassNames<Keys>`](#exported-types). A fresh ordinary object of normalised string entries.
 
 **Errors**
 
@@ -569,7 +569,7 @@ JavaScript also accepts an array-like object with indexed entries and a `length`
 
 ### `classnames.merge.bind(thisArg, ...maps)`
 
-Creates a function with class maps supplied in advance. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as `classnames.call(...)` or `classnames.merge.call(...)`; extracting it and invoking it without a receiver throws `TypeError`.
+Creates a function with class maps supplied in advance. These are the ordinary function methods; `thisArg` does not affect class processing. The method requires a callable receiver, such as [`classnames.call(...)`](#classnamescallthisarg-values) or [`classnames.merge.call(...)`](#classnamesmergecallthisarg-maps); extracting it and invoking it without a receiver throws `TypeError`.
 
 **Parameters**
 
@@ -603,7 +603,7 @@ Bound arrays and maps are held by reference, so later mutations remain visible. 
 The resolver and the merger treat objects differently:
 
 <!-- prettier-ignore -->
-| Input | `classnames` | `classnames.merge` |
+| Input | [`classnames`](#classnamesvalues) | [`classnames.merge`](#classnamesmergemaps) |
 | --- | --- | --- |
 | String | Include its class names. | Rejected with `TypeError`. |
 | Number | Include its string representation when truthy. | Rejected with `TypeError`. |
@@ -624,12 +624,12 @@ classnames.merge(values);                 // => { button: "btn" }
 
 Arrays can contain primitives, condition dictionaries, and further arrays. Cyclic arrays throw `TypeError`; repeated references that do not form a cycle remain valid. Bigints, symbols and functions are not supported resolver leaves; the runtime ignores them without coercing or executing them, and the declarations reject them when their types are known.
 
-`classnames()` and `classnames.merge()` retain duplicates. `classnames.dedupe()` takes the same inputs as `classnames()` and removes exact repeats after composition. Distinct tokens such as `p-2` and `p-4` both survive. The CSS cascade determines which declarations win.
+[`classnames()`](#classnamesvalues) and [`classnames.merge()`](#classnamesmergemaps) retain duplicates. [`classnames.dedupe()`](#classnamesdedupevalues) takes the same inputs as [`classnames()`](#classnamesvalues) and removes exact repeats after composition. Distinct tokens such as `p-2` and `p-4` both survive. The CSS cascade determines which declarations win.
 
 ### Function identity and public entry points
 
 The ES module default import and CommonJS require share the same callable. Its
-`merge` and `dedupe` properties are enumerable, non-writable and non-configurable.
+[`merge`](#classnamesmergemaps) and [`dedupe`](#classnamesdedupevalues) properties are enumerable, non-writable and non-configurable.
 
 ## TypeScript
 
@@ -673,7 +673,7 @@ const button: string = result.button ?? '';  // => "btn primary"
 | `MergedClassNames<Keys>` | Optional finite data keys; prototype members and dynamic lookups require narrowing. `Keys` defaults to `string`. |
 | `MergeClassNames<BoundKeys>` | Callable merger, including typed `call`, `apply`, and `bind`. `BoundKeys` defaults to `never` and tracks partially bound keys. |
 | `ResolveClassName` | Resolver call signatures for use as a plain callback. |
-| `ClassNamesResolver` | The callable root resolver with readonly `merge` and `dedupe` methods. |
+| `ClassNamesResolver` | The callable root resolver with readonly [`merge`](#classnamesmergemaps) and [`dedupe`](#classnamesdedupevalues) methods. |
 
 Import types from the root package. Generic input types can describe a particular interface:
 
@@ -792,7 +792,7 @@ classnames.merge({ button: 'btn' }, overrides).button;  // => "btn primary"
 
 Interface inputs work through direct calls, `call`, `apply`, and `Parameters`. Partial binding of a merger keeps both the already-bound keys and the keys supplied later. Binding a resolver returns a resolver callable; native function binding does not copy the root helper properties.
 
-The resolver and merger can be called without a receiver. Their native `call`, `apply`, and `bind` methods still require a callable receiver: use `classnames.merge.apply(...)`, for example. Extracting `classnames.merge.apply` and invoking it alone throws `TypeError`. This method receiver is separate from the ignored `thisArg` argument.
+The resolver and merger can be called without a receiver. Their native `call`, `apply`, and `bind` methods still require a callable receiver: use [`classnames.merge.apply(...)`](#classnamesmergeapplythisarg-maps), for example. Extracting [`classnames.merge.apply`](#classnamesmergeapplythisarg-maps) and invoking it alone throws `TypeError`. This method receiver is separate from the ignored `thisArg` argument.
 
 <!-- prettier-ignore -->
 ```typescript
@@ -898,4 +898,4 @@ npm run benchmark -- --filter "Merge" --scale 1
 
 The benchmark covers 36 scenarios in two modes, including trim-only and separator-heavy inputs around both normalisation strategy boundaries. `produce` reads every result's string lengths; `consume` additionally reads every character, including every own map entry. Prebuilt changing input pools, warm-up, alternating implementation order, output-equivalence checks and all raw samples make comparisons easier to inspect. Reports include median absolute deviation and batch duration, not just a single speedup ratio. Input construction and application rendering are not timed. `--rounds` takes an odd integer from 3 to 51; `--scale` adjusts repetitions, not the input shape.
 
-See the repository's `BENCHMARKS.md` for measurements against an earlier internal draft, including unchanged and slower cases. Small differences are noise-sensitive. These are local microbenchmarks, not allocation measurements, portable guarantees, or whole-application speedups. Median absolute deviation describes sample spread; it is not a confidence interval. Short timed batches or unstable samples warrant longer runs (`--scale`) and fresh processes before drawing conclusions. No unstable timing threshold is used as a correctness gate.
+See the [historical benchmark results](https://github.com/fishgoldworks/go-classnames/blob/main/docs/BENCHMARKS.md) for measurements against an earlier internal draft, including unchanged and slower cases. Small differences are noise-sensitive. These are local microbenchmarks, not allocation measurements, portable guarantees, or whole-application speedups. Median absolute deviation describes sample spread; it is not a confidence interval. Short timed batches or unstable samples warrant longer runs (`--scale`) and fresh processes before drawing conclusions. No unstable timing threshold is used as a correctness gate.
